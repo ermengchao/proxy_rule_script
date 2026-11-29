@@ -4,7 +4,7 @@
 #!arguments = Host, Proxy:Tailnet, enableDiscovery:false
 
 [General]
-tun-included-routes = %APPEND% {{{Host}}}/32
+#!REQUIREMENT "'{{{Proxy}}}'!='Tailnet'" tun-included-routes = %APPEND% {{{Host}}}/32
 
 [Rule]
 #!REQUIREMENT "'{{{enableDiscovery}}}'=='true'" AND,((PROCESS-NAME,RemotePlay),(PROTOCOL,UDP),(IP-CIDR,198.19.255.255/32),(DEST-PORT,9302)), PS5 Discovery
