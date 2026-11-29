@@ -3,9 +3,6 @@
 #!desc = For a home Mac gateway
 #!arguments = Host
 
-[General]
-#!REQUIREMENT "'{{{Proxy}}}'!='Tailnet'" tun-included-routes = %APPEND% {{{Host}}}/32
-
 [Rule]
-#!REQUIREMENT "'{{{Proxy}}}'!='Tailnet'" IP-CIDR, {{{Host}}}/32, {{{Proxy}}}, no-resolve
+IP-CIDR, {{{Host}}}/32                                                     , Direct, no-resolve
 AND    , ((SRC-IP, {{{Host}}}), (PROTOCOL, UDP), (NOT, ((DEST-PORT, 443)))), Direct
