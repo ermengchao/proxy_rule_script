@@ -7,11 +7,16 @@ payload:
   - DOMAIN-SUFFIX,local
   - DOMAIN-SUFFIX,qq.com.cn
   - DOMAIN-SUFFIX,system-stats.com
+
+  - DOMAIN-SUFFIX,dl.playstation.net
+  - DOMAIN-SUFFIX,steamcontent.com
+
   - PROCESS-NAME,cloudflared
 
   # stun
   - DOMAIN,stun.cloudflare.com
-  - DOMAIN-WILDCARD,*.srv.nintendo.net
+  - DOMAIN,s01.lp1.s.npln.srv.nintendo.net
+  - DOMAIN-WILDCARD,*.n.n.srv.nintendo.net
   - DOMAIN-WILDCARD,*.stun.playstation.net
   - DOMAIN-WILDCARD,xbox.*.microsoft.com
   - DOMAIN-WILDCARD,*.xboxlive.com

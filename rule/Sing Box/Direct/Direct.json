@@ -6,17 +6,20 @@
         "auth.api.sonyentertainmentnetwork.com",
         "homeassistant.local",
         "wx.qlogo.cn",
-        "stun.cloudflare.com"
+        "stun.cloudflare.com",
+        "s01.lp1.s.npln.srv.nintendo.net"
       ],
       "domain_suffix": [
         "argotunnel.com",
         "hdslb.com",
         "local",
         "qq.com.cn",
-        "system-stats.com"
+        "system-stats.com",
+        "dl.playstation.net",
+        "steamcontent.com"
       ],
       "domain_regex": [
-        "^.*\\.srv\\.nintendo\\.net$",
+        "^.*\\.n\\.n\\.srv\\.nintendo\\.net$",
         "^.*\\.stun\\.playstation\\.net$",
         "^xbox\\..*\\.microsoft\\.com$",
         "^.*\\.xboxlive\\.com$",
