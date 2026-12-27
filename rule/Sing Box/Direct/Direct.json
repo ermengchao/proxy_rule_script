@@ -4,6 +4,7 @@
     {
       "domain": [
         "auth.api.sonyentertainmentnetwork.com",
+        "cdn-images.orbstack.dev",
         "homeassistant.local",
         "wx.qlogo.cn",
         "stun.cloudflare.com",

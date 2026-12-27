@@ -1,7 +1,8 @@
 payload:
+  - DOMAIN,auth.api.sonyentertainmentnetwork.com
+  - DOMAIN,cdn-images.orbstack.dev
   - DOMAIN,homeassistant.local
   - DOMAIN,wx.qlogo.cn
-  - DOMAIN,auth.api.sonyentertainmentnetwork.com
   - DOMAIN-SUFFIX,argotunnel.com
   - DOMAIN-SUFFIX,hdslb.com
   - DOMAIN-SUFFIX,local

@@ -1,6 +1,7 @@
 # 🟢 Direct
 
 DOMAIN,auth.api.sonyentertainmentnetwork.com
+DOMAIN,cdn-images.orbstack.dev
 DOMAIN,homeassistant.local
 DOMAIN,wx.qlogo.cn
 DOMAIN-SUFFIX,argotunnel.com
