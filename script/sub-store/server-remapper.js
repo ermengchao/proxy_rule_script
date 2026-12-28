@@ -1,4 +1,5 @@
-const mode = $arguments.mode;
+// Example: format={abbr}-{index}-{subName}
+const format = $arguments.format || "{abbr} {index}";
 
 const COUNTRIES = [
   { key: "Australia",     abbr: "AU", flag: "🇦🇺", ch: "澳大利亚", en: "Australia" },
@@ -31,7 +32,7 @@ const COUNTRIES = [
   // { key: "Thailand",      abbr: "TH", flag: "🇹🇭", ch: "泰国",     en: "Thailand" },
   // { key: "Turkey",        abbr: "TR", flag: "🇹🇷", ch: "土耳其",   en: "Turkey" },
 
-  { key: "Other",         abbr: "OC", flag: "🏳️‍🌈", ch: "其他",     en: "Other Country" },
+  { key: "Other",         abbr: "OT", flag: "🌐", ch: "其他",     en: "Other Country" },
 ];
 
 const byAbbr = {};
@@ -39,7 +40,6 @@ const byFlag = {};
 const byZh   = {};
 const byEn   = {};
 
-// 建索引
 for (const c of COUNTRIES) {
   byAbbr[c.abbr] = c;
   byFlag[c.flag] = c;
@@ -47,12 +47,7 @@ for (const c of COUNTRIES) {
   byEn[c.en]     = c;
 }
 
-const modeMap = {
-  abbr: [byAbbr],
-  flag: [byFlag],
-  zh:   [byZh],
-  en:   [byEn],
-};
+const countryMaps = [byAbbr, byZh, byFlag, byEn];
 
 const nameclear = /(套餐|到期|有效|剩余|版本|已用|过期|失联|测试|官方|网址|备用|群|TEST|客服|网站|获取|订阅|流量|机场|下次|官址|联系|邮箱|工单|学术|USE|USED|TOTAL|EXPIRE|EMAIL)/i;
 
@@ -62,11 +57,7 @@ function nameClear(proxies) {
 
 function getCountryCodeFromName(name) {
   name = String(name || "");
-  const maps = mode && modeMap[mode]
-    ? modeMap[mode]
-    : [byAbbr, byZh, byFlag, byEn];
-
-  for (const m of maps) {
+  for (const m of countryMaps) {
     for (const key of Object.keys(m)) {
       if (name.includes(key)) {
         return m[key].abbr;
@@ -74,54 +65,37 @@ function getCountryCodeFromName(name) {
     }
   }
 
-  return "OC";
+  return "OT";
 }
 
-function countryRemap(proxies) {
-  const country_collection = proxies.reduce((collection, proxy) => {
-    const code = getCountryCodeFromName(proxy.name);
+function formatName(proxy, country, index) {
+  const values = {
+    flag: country.flag,
+    abbr: country.abbr,
+    zh: country.ch,
+    en: country.en,
+    index: String(index).padStart(2, "0"),
+    subName: proxy._subName ?? "",
+    name: proxy.name ?? "",
+  };
 
-    if (!code || !byAbbr[code]) {
-      return collection;
-    }
-
-    const country = collection.find((c) => c.name === code);
-
-    if (country) {
-      country.count++;
-      country.info.push({
-        ...proxy,
-        name: `${byAbbr[code].flag} ${code} ${country.count.toString().padStart(2, "0")} @ ${proxy._subName}`,
-      });
-    } else {
-      collection.push({
-        name: code,
-        count: 1,
-        info: [
-          {
-            ...proxy,
-            name: `${byAbbr[code].flag} ${code} 01 @ ${proxy._subName}`,
-          },
-        ],
-      });
-    }
-
-    return collection;
-  }, []);
-
-  return country_collection;
+  return format.replace(/\{(\w+)\}/g, (token, key) =>
+    Object.prototype.hasOwnProperty.call(values, key) ? values[key] : token
+  );
 }
 
 function operator(proxies) {
-  proxies = nameClear(proxies);
-  const country_collection = countryRemap(proxies);
-  const result = [];
+  const groups = new Map();
 
-  for (const country of country_collection) {
-    for (const proxy of country.info) {
-      result.push(proxy);
-    }
+  for (const proxy of nameClear(proxies)) {
+    const code = getCountryCodeFromName(proxy.name);
+    if (!groups.has(code)) groups.set(code, []);
+    const group = groups.get(code);
+    group.push({
+      ...proxy,
+      name: formatName(proxy, byAbbr[code], group.length + 1),
+    });
   }
 
-  return result;
+  return Array.from(groups.values()).flat();
 }

@@ -229,7 +229,7 @@ async function main() {
   let createdCount = 0;
   const failures = [];
 
-  // 顺序创建，降低触发 Notion API 速率限制的概率。
+  // Create entries sequentially to reduce the risk of hitting Notion API rate limits.
   for (const subscription of dueSubscriptions) {
     try {
       await createTransaction(subscription, dateString);
