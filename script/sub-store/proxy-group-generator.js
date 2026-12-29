@@ -174,7 +174,10 @@ if (client === 'Surge') {
   }
 }
 
-// Keep shared HTTP caches from mixing different formats at the same URL.
-$options._res = $options._res || {}
-const response = $options._res.headers = $options._res.headers || {}
-response.Vary = response.Vary ? response.Vary + ', User-Agent' : 'User-Agent'
+// File previews have no HTTP request or response.
+if ($options?._req) {
+  // Keep shared HTTP caches from mixing different formats at the same URL.
+  $options._res = $options._res || {}
+  const response = $options._res.headers = $options._res.headers || {}
+  response.Vary = response.Vary ? response.Vary + ', User-Agent' : 'User-Agent'
+}
