@@ -1,8 +1,9 @@
 // Run as the last Sub-Store file operator. Use #collection=proxies to select a collection by name.
 // Forward usage from the first subscription without interrupting config generation on failure.
-// Inspect the rendered profile so previews and other client formats stay untouched.
+const surgeSection = /^[ \t]*\[Proxy(?: Group)?\][ \t]*$/im
+
 function withUsagePanel(profile, header) {
-  if (!/^[ \t]*\[Proxy(?: Group)?\][ \t]*$/im.test(profile)) return profile
+  if (!surgeSection.test(profile)) return profile
 
   const fields = {}
   for (const part of header.split(';')) {
@@ -44,8 +45,9 @@ function withUsagePanel(profile, header) {
   return rows.join(eol)
 }
 
-// Skip flow lookups in previews and other non-HTTP runs.
-if ($options?._req) {
+// Gist sync has no HTTP request. Render the usage snapshot in the Surge profile itself.
+const isHttp = Boolean($options?._req)
+if (isHttp || surgeSection.test($content)) {
   try {
     const name = $arguments?.collection?.trim() || 'proxies'
     const collection = $substore.read('collections').find(c => c.name === name)
@@ -60,9 +62,11 @@ if ($options?._req) {
         const info = await flowUtils.getFlowHeaders(url, undefined, undefined, sub.proxy || collection.proxy)
         const value = info && flowUtils.normalizeFlowHeader(info, true)['subscription-userinfo']
         if (value && !/[\r\n]/.test(value)) {
-          $options._res = $options._res || {}
-          $options._res.headers = $options._res.headers || {}
-          $options._res.headers['subscription-userinfo'] = value
+          if (isHttp) {
+            $options._res = $options._res || {}
+            $options._res.headers = $options._res.headers || {}
+            $options._res.headers['subscription-userinfo'] = value
+          }
           $content = withUsagePanel($content, value)
         }
       }
